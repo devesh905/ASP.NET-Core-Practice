@@ -18,7 +18,7 @@ builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<ICustomerService, CustomerService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
-builder.Services.AddSingleton<IInventoryAlertService, InventoryAlertService>();
+builder.Services.AddScoped<IInventoryAlertService, InventoryAlertService>();
 builder.Services.AddSingleton<IOrderPricingService, OrderPricingService>();
 
 builder.Services.AddControllers()

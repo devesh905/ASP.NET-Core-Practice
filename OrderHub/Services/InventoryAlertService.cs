@@ -7,19 +7,18 @@ namespace OrderHub.Services;
 public class InventoryAlertService : IInventoryAlertService
 {
     private const int DefaultThreshold = 5;
-    private readonly IServiceProvider _serviceProvider;
+    private readonly OrderHubDbContext _dbContext;
 
-    public InventoryAlertService(IServiceProvider serviceProvider)
+    public InventoryAlertService(OrderHubDbContext dbContext)
     {
-        _serviceProvider = serviceProvider;
+        _dbContext = dbContext;
     }
 
     public async Task<IReadOnlyList<LowStockProductResponse>> GetLowStockProductsAsync(int? threshold = null, CancellationToken cancellationToken = default)
     {
         var effectiveThreshold = threshold ?? DefaultThreshold;
-        var dbContext = _serviceProvider.GetRequiredService<OrderHubDbContext>();
 
-        return await dbContext.Products
+        return await _dbContext.Products
             .AsNoTracking()
             .Where(p => p.IsActive && p.StockQuantity <= effectiveThreshold)
             .OrderBy(p => p.StockQuantity)
