@@ -79,9 +79,10 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseMiddleware<GlobalExceptionMiddleware>();
+app.UseRouting();
 app.UseMiddleware<ApiKeyMiddleware>();
 
-app.UseRouting();
+
 app.UseAuthorization();
 
 app.MapControllers();
