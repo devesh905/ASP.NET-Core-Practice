@@ -1,4 +1,5 @@
 using OrderHub.Models.Exceptions;
+using System.ComponentModel.DataAnnotations;
 
 namespace OrderHub.Middleware;
 
@@ -35,15 +36,17 @@ public class GlobalExceptionMiddleware
 
     private static async Task WriteErrorResponseAsync(HttpContext context, Exception ex)
     {
-        context.Response.ContentType = "application/json";
 
-        var (errorCode, message) = ex switch
+        var (statusCode, errorCode, message) = ex switch
         {
-            NotFoundException => ("NotFound", ex.Message),
-            InsufficientStockException => ("InsufficientStock", ex.Message),
-            BusinessValidationException => ("ValidationError", ex.Message),
-            _ => ("ServerError", "An unexpected error occurred while processing your request.")
+            NotFoundException => (StatusCodes.Status404NotFound, "NotFound", ex.Message),
+            InsufficientStockException => (StatusCodes.Status400BadRequest, "InsufficientStock", ex.Message),
+            BusinessValidationException => (StatusCodes.Status400BadRequest, "ValidationError", ex.Message),
+            _ => (StatusCodes.Status500InternalServerError, "ServerError", "An unexpected error occurred while processing your request.")
         };
+
+        context.Response.StatusCode = statusCode;
+        context.Response.ContentType = "application/json";
 
         var payload = new
         {
